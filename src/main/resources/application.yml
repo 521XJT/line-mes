@@ -1,0 +1,69 @@
+server:
+  # 本机 8080/8090 已被其它服务（Tomcat）占用，这里默认使用 8099；可按需修改
+  port: 8099
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: line-mes
+  profiles:
+    active: dev
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+  mvc:
+    format:
+      date-time: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+mes:
+  jwt:
+    # 仅用于本地演示的公开默认值；部署时必须用环境变量覆盖为独立随机密钥
+    secret: ${MES_JWT_SECRET:demo-only-line-mes-jwt-secret-2026-change-before-deployment-32bytes}
+    expire-minutes: 720
+  # ---------------------------------------------------------------- AI 助手 --
+  # 密钥配置方式（按优先级）：
+  #   1) 用管理员登录后在助手右上角『设置』里填写（存数据库，最方便）
+  #   2) 在本地 config/ai-secrets.properties 里写 dashscope.api-key=...（该文件被 .gitignore 忽略，不入库）
+  #   3) 设置环境变量，例如 DEEPSEEK_API_KEY=xxx
+  #   4) 直接写在本文件的 keys 下面（不推荐，容易随代码泄露）
+  ai:
+    enabled: true
+    # 默认使用本地知识问答：无需联网、无需密钥即可使用；配置好在线模型后改成对应编码即可
+    default-provider: local
+    timeout-seconds: 60
+    max-tool-rounds: 4
+    history-limit: 12
+    secret-file: config/ai-secrets.properties
+    keys: {}
+  line:
+    # 产线基础信息，看板与报表使用
+    code: COB-L1
+    name: COB/SMT摄像头模组一线
+  alarm:
+    # 不良率突升告警阈值（%）
+    defect-rate-threshold: 5.0
+    # 不良率告警所需最小报工样本
+    defect-rate-min-sample: 100
+  cors:
+    allowed-origins: "*"
+
+logging:
+  level:
+    root: info
+    com.qtech.mes: info

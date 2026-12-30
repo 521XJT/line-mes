@@ -1,0 +1,188 @@
+meta:
+  code: cob-smt
+  name: COB/SMT 摄像头模组产线
+  shortName: COB/SMT 产线模板
+  version: 2026.12.20
+  industry: 摄像头模组 · COB / SMT
+  description: 能力注册表、角色权限与异常处置剧本按行业模板配置；新产线通过替换模板接入，不需要改 Java 代码。
+
+capabilities:
+  - code: get_dashboard
+    label: 今日生产总览
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 今日产量、不良、良率、在制品、在产工单、告警与设备状态
+  - code: query_work_orders
+    label: 工单列表
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 工单进度、计划与完成数
+  - code: get_work_order
+    label: 工单详情
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 单个工单的齐套、程序版本、时间节点
+  - code: trace_product
+    label: 产品全链路追溯
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 按二维码查工序履历、物料批次、不良与检测
+  - code: query_wip
+    label: 在制品列表
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 在制品的当前工序与状态
+  - code: query_yield_by_process
+    label: 工序良率
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 按工序统计良率，找瓶颈
+  - code: query_defects
+    label: 不良记录与柏拉图
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 不良 TOP、按工序分布与明细
+  - code: query_alarms
+    label: 告警清单
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 未处理告警与处理状态
+  - code: query_devices
+    label: 设备与点检保养
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 设备状态、待点检、待保养、未闭环故障
+  - code: query_spc
+    label: SPC 管制图
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: CL/UCL/LCL、Cpk 与判异点
+  - code: query_material_shortage
+    label: 物料缺料预警
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 低于安全库存的物料
+  - code: query_fives
+    label: 5S 整改进展
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 5S 待办与逾期统计
+  - code: search_knowledge
+    label: 系统知识库
+    level: L1
+    roles: [ADMIN, TEAM_LEADER, OPERATOR, QC, EQUIPMENT_ENGINEER]
+    confirm: false
+    slots: []
+    hint: 操作手册与产线工艺知识
+  - code: query_device_health
+    label: 设备健康风险
+    level: L1
+    roles: [ADMIN, EQUIPMENT_ENGINEER, TEAM_LEADER]
+    confirm: false
+    slots: []
+    hint: 四因子加权风险分与处置建议（仅管理员/设备工程师/班组长）
+  - code: ack_alarm
+    label: 确认并关闭告警
+    level: L2
+    roles: [ADMIN, TEAM_LEADER, EQUIPMENT_ENGINEER, QC]
+    confirm: true
+    slots: [alarmId]
+    hint: 把告警置为已处理并记录处理人与备注
+  - code: create_check_task
+    label: 生成今日点检任务
+    level: L2
+    roles: [ADMIN, EQUIPMENT_ENGINEER, TEAM_LEADER]
+    confirm: true
+    slots: [deviceCode]
+    hint: 为指定设备生成当天点检任务（幂等）
+  - code: report_device_fault
+    label: 设备报修
+    level: L2
+    roles: [ADMIN, EQUIPMENT_ENGINEER, OPERATOR, TEAM_LEADER]
+    confirm: true
+    slots: [deviceCode, faultDesc]
+    hint: 开故障单、设备转故障状态并推送告警
+  - code: dispose_defect
+    label: 不良处置
+    level: L2
+    roles: [ADMIN, QC, TEAM_LEADER]
+    confirm: true
+    slots: [defectNo, handleType]
+    hint: 返修/报废/让步接收入库并联动在制品状态
+
+runbooks:
+  - id: device_health
+    title: 设备健康处置剧本
+    subtitle: 从风险识别到点检闭环，每一步都留下证据。
+    trigger: [query_device_health]
+    steps:
+      - key: detect
+        title: 识别风险设备
+        desc: 按四因子加权排序，先看高分设备。
+        tools: [query_device_health]
+      - key: evidence
+        title: 核对证据与数据新鲜度
+        desc: 查看统计窗口、样本量、数据滞后与未覆盖字段。
+        tools: [query_device_health]
+      - key: action
+        title: 生成今日点检任务
+        desc: 对高风险设备发起点检；写操作必须人工确认后才生效。
+        action: create_check_task
+        make_question: 生成设备 {deviceCode} 的今日点检任务
+      - key: review
+        title: 复评风险与关闭
+        desc: 点检完成后重新查询风险分，确认是否降档。
+        action: review
+        make_question: 重新查询设备 {deviceCode} 的健康风险
+  - id: spc
+    title: SPC 判异处置剧本
+    subtitle: 判异 → 核对控制限 → 定位不良 → 现场核查 → 复评。
+    trigger: [query_spc]
+    steps:
+      - key: detect
+        title: 识别判异参数
+        desc: 查看 Cpk 与判异点数量，锁定异常参数。
+        tools: [query_spc]
+      - key: evidence
+        title: 核对控制限与样本
+        desc: 对照 CL、UCL、LCL 与规格限，确认不是量具或样本问题。
+        tools: [query_spc]
+      - key: locate
+        title: 查不良分布与工序
+        desc: 用柏拉图和工序分布定位主要不良类型。
+        action: query_defects
+        make_question: 最近哪些不良最多？
+      - key: action
+        title: 核查现场与受控处置
+        desc: 查看未处理告警并核对设备参数与来料批次；处置不良请提供不良单号走确认流程。
+        action: query_alarms
+        make_question: 现在有哪些未处理告警？
+      - key: review
+        title: 复评 SPC 管制图
+        desc: 重新查看管制图，确认判异点是否收敛。
+        action: review
+        make_question: 查看 SPC 管制图判异情况

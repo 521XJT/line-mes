@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>产线数字化管控系统 | COB/SMT 摄像头模组</title>
+    <!-- 相对路径：部署到任意子路径（如 /mes/）时无需改页面 -->
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- 登录页 -->
+<div id="login-view" class="login-wrap">
+    <div class="login-card">
+        <div class="login-brand">
+            <div class="brand-mark">MES</div>
+            <div>
+                <h1>产线数字化管控系统</h1>
+                <p>COB / SMT 摄像头模组产线 · 防错 · 追溯 · 品质 · 设备 · 5S</p>
+            </div>
+        </div>
+        <div class="login-form">
+            <label>账号</label>
+            <input id="login-username" type="text" placeholder="请输入账号" autocomplete="username">
+            <label>密码</label>
+            <input id="login-password" type="password" placeholder="请输入密码" autocomplete="current-password">
+            <button id="login-btn" class="btn btn-primary btn-block">登 录</button>
+            <div id="login-error" class="login-error"></div>
+            <div class="login-demo">
+                <div class="login-demo-title">演示账号（密码均为 123456）</div>
+                <div class="demo-chips">
+                    <span data-user="admin">admin 系统管理员</span>
+                    <span data-user="lead01">lead01 班组长</span>
+                    <span data-user="op01">op01 产线操作员</span>
+                    <span data-user="qc01">qc01 QC质检</span>
+                    <span data-user="eq01">eq01 设备工程师</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 主界面 -->
+<div id="app-view" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-mark small">MES</div>
+            <div class="sidebar-brand-text">
+                <strong>产线管控系统</strong>
+                <span>COB/SMT 摄像头模组</span>
+            </div>
+        </div>
+        <nav class="menu" id="menu"></nav>
+        <div class="sidebar-foot">
+            <div class="line-status">
+                <span class="dot dot-green"></span><span id="line-name">COB/SMT一线</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-toggle" id="menu-toggle">☰</button>
+            <div class="topbar-title" id="page-title">生产驾驶舱</div>
+            <div class="topbar-right">
+                <button class="btn btn-ghost ai-top-btn" id="ai-top-btn">✦ AI 智能体</button>
+                <button class="alarm-bell" id="alarm-bell" title="告警中心">
+                    🔔<span class="badge hidden" id="alarm-badge">0</span>
+                </button>
+                <div class="user-chip">
+                    <span id="user-name">-</span>
+                    <small id="user-role">-</small>
+                </div>
+                <button class="btn btn-ghost" id="logout-btn">退出</button>
+            </div>
+        </header>
+        <main class="content" id="content"></main>
+    </div>
+</div>
+
+<!-- 通用弹窗 / 提示 -->
+<div class="modal-mask hidden" id="modal-mask">
+    <div class="modal" id="modal">
+        <div class="modal-head">
+            <h3 id="modal-title">标题</h3>
+            <button class="icon-btn" id="modal-close">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-foot" id="modal-foot"></div>
+    </div>
+</div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

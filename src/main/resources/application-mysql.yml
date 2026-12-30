@@ -1,0 +1,18 @@
+# 可选环境：MySQL 8.0（默认演示不加载本配置）
+# 使用前请自行准备数据库与账号，并通过环境变量注入连接信息：
+#   MES_MYSQL_URL / MES_MYSQL_USERNAME / MES_MYSQL_PASSWORD
+# 启动方式： java -jar target/line-mes.jar --spring.profiles.active=mysql
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MES_MYSQL_URL:jdbc:mysql://localhost:3306/line_mes?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${MES_MYSQL_USERNAME:root}
+    password: ${MES_MYSQL_PASSWORD:}
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+  sql:
+    init:
+      # 本仓库不包含 MySQL 建表脚本；需先由使用者自行创建与 schema-h2.sql 对应的表结构
+      mode: never
